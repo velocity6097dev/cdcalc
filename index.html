@@ -5,74 +5,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#11998E">
 <title>Cash Deposit</title>
-<meta name="claude:search" content="A cash-deposit tracker for recording daily collections from multiple sources: built-in Home, Office, Morning Shift and Evening Shift, plus any custom source the person names and picks an icon for. Amounts are entered by currency-note denomination with quick +/- chips, and the app shows per-source and grand totals, a top-contributor insight, a denomination breakdown, and a WhatsApp share plus copy-to-clipboard summary. Teal-and-coral themed mobile app with bottom sheets for entry, review and adding sources. Also called a cash collection log, deposit calculator or note-counting app.">
+<meta name="claude:search" content="A cash-deposit tracker for daily collections from four fixed sources (Home, Office, Morning Shift, Evening Shift) plus any custom source the person names and picks an icon for. Entries are by currency-note denomination with a circular stepper, and the dashboard shows today's total, rolling 7- and 30-day totals, a top-contributor insight, a date picker to revisit or edit past days, a history list of prior deposits, and a WhatsApp share plus copy summary. Teal-and-coral tile-grid app. Also called a cash collection log or deposit calculator.">
 <style>
-/* ---------- Design tokens ---------- */
 :root{
   --page:#E8F3EF; --bg:#F4F9F7; --surface:#FFFFFF; --ink:#0F2420; --muted:#5B7A72; --line:#DEEAE6;
   --head-1:#11998E; --head-2:#0B5E57; --accent:#FF8C42; --accent-ink:#2B1200;
   --plus-bg:#E3F6F0; --plus-ink:#0E8276; --danger:#E3564B; --danger-bg:#FCEAE8; --wa:#25D366;
   --shadow:0 1px 2px rgba(10,40,35,.07),0 4px 14px rgba(10,40,35,.07);
-  color-scheme:light;
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --page:#04100D; --bg:#081714; --surface:#102420; --ink:#E7F5F1; --muted:#8FB3A9; --line:#1D3933;
     --head-1:#0E6E65; --head-2:#073F3A; --plus-bg:#113B36; --plus-ink:#5FE6D4;
-    --danger:#FF9088; --danger-bg:#3B201E; --shadow:0 1px 2px rgba(0,0,0,.4);
-    color-scheme:dark;
+    --danger:#FF9088; --danger-bg:#3B201E; --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --page:#04100D; --bg:#081714; --surface:#102420; --ink:#E7F5F1; --muted:#8FB3A9; --line:#1D3933;
   --head-1:#0E6E65; --head-2:#073F3A; --plus-bg:#113B36; --plus-ink:#5FE6D4;
-  --danger:#FF9088; --danger-bg:#3B201E; --shadow:0 1px 2px rgba(0,0,0,.4);
-  color-scheme:dark;
+  --danger:#FF9088; --danger-bg:#3B201E; --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark;
 }
-
-/* ---------- Base ---------- */
 *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--page);color:var(--ink);overflow:hidden;
-  font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  -webkit-font-smoothing:antialiased}
+  font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--head-1);z-index:10}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-/* ---------- Layout ---------- */
 .app{height:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
-@media (min-width:600px){
-  .app{height:calc(100% - 48px);margin:24px auto;border-radius:28px;box-shadow:0 24px 70px rgba(5,30,26,.3)}
-}
-.top{flex-shrink:0;color:#fff;padding:16px 18px 18px;border-radius:0 0 26px 26px;
+@media (min-width:600px){.app{height:calc(100% - 48px);margin:24px auto;border-radius:28px;box-shadow:0 24px 70px rgba(5,30,26,.3)}}
+.top{flex-shrink:0;color:#fff;padding:16px 18px 16px;border-radius:0 0 26px 26px;
   background:linear-gradient(160deg,var(--head-1),var(--head-2));box-shadow:0 8px 24px rgba(6,50,44,.25)}
 .top-row{display:flex;justify-content:space-between;align-items:center}
-.eyebrow{margin:0;font-size:11px;font-weight:700;letter-spacing:.1em;opacity:.75}
-h1{margin:2px 0 0;font-size:22px;font-weight:800;letter-spacing:-.01em}
-.total-card{margin-top:14px;padding:13px 15px;border-radius:18px;display:flex;justify-content:space-between;align-items:flex-end;
-  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2)}
-.total-card .lbl{display:block;font-size:12px;font-weight:600;opacity:.8}
-#hero-total{display:block;font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
-#hero-meta{font-size:12.5px;font-weight:600;opacity:.85;padding-bottom:4px}
-.hero-top{margin:8px 4px 0;font-size:12.5px;font-weight:600;opacity:.9;min-height:16px}
-.date-row{margin-top:10px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600}
+h1{margin:0;font-size:21px;font-weight:800;letter-spacing:-.01em}
+.head-actions{display:flex;gap:8px}
+.icon-btn{appearance:none;-webkit-appearance:none;border:0;width:34px;height:34px;border-radius:50%;font-size:17px;line-height:1;
+  background:var(--bg);color:var(--muted);cursor:pointer;touch-action:manipulation;transition:transform .12s}
+.icon-btn:active{transform:scale(.86)}
+.icon-btn.danger{color:var(--danger)}
+.icon-btn.ghost{background:rgba(255,255,255,.18);color:#fff}
+.hero-total{display:block;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-top:10px}
+.hero-meta{font-size:12.5px;font-weight:600;opacity:.85}
+.hero-top{margin:6px 2px 0;font-size:12.5px;font-weight:600;opacity:.9;min-height:16px}
+.stats-row{display:flex;gap:8px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.stats-row::-webkit-scrollbar{display:none}
+.stat-chip{flex:1 0 30%;min-width:92px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2)}
+.stat-chip .lbl{display:block;font-size:10.5px;font-weight:600;opacity:.8}
+.stat-chip .val{display:block;font-size:15px;font-weight:800;margin-top:2px}
+.date-row{margin-top:12px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600}
 .date-row label{opacity:.85}
 input[type=date]{appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.22);border-radius:999px;
   padding:7px 14px;font:inherit;font-weight:700;color:#fff;background:rgba(255,255,255,.16);color-scheme:dark;min-height:36px}
 input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);cursor:pointer}
+.day-banner{display:none;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:8px 12px;
+  border-radius:12px;background:rgba(255,255,255,.14);font-size:12.5px;font-weight:600}
+.day-banner .btn{min-height:30px;padding:0 12px;font-size:12px}
 
 main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px 10px}
-.section-label{margin:0 4px 10px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+.section-label{margin:0 4px 10px;font-size:13px;font-weight:700;color:var(--ink)}
 .cta{flex-shrink:0;padding:12px 16px;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(10,40,35,.06)}
-.cta .btn{width:100%;min-height:54px;font-size:16px}
+.cta .btn{width:100%;min-height:54px;font-size:16px;border-radius:999px}
 
-/* ---------- Buttons ---------- */
 .btn{appearance:none;-webkit-appearance:none;border:0;margin:0;font:inherit;font-weight:700;cursor:pointer;
   min-height:50px;padding:0 18px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
   touch-action:manipulation;user-select:none;transition:transform .12s cubic-bezier(.34,1.56,.64,1),filter .15s,opacity .15s}
@@ -82,45 +80,34 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
 .btn-wa{background:var(--wa);color:#fff;box-shadow:0 8px 18px rgba(37,211,102,.28)}
 .btn-soft{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .btn-danger{background:var(--danger);color:#fff}
-.btn-ghost{min-height:36px;padding:0 14px;font-size:13px;color:#fff;background:rgba(255,255,255,.18);border-radius:999px}
-.icon-btn{appearance:none;-webkit-appearance:none;border:0;width:34px;height:34px;border-radius:50%;font-size:19px;line-height:1;
-  background:var(--bg);color:var(--muted);cursor:pointer;touch-action:manipulation;transition:transform .12s}
-.icon-btn:active{transform:scale(.88)}
-.icon-btn.danger{color:var(--danger)}
+.btn-ghost{background:rgba(255,255,255,.18);color:#fff}
 
-/* ---------- Place list ---------- */
-.place{appearance:none;-webkit-appearance:none;width:100%;margin:0 0 10px;padding:12px 14px;display:flex;align-items:center;gap:13px;
-  text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:18px;
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{appearance:none;-webkit-appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;
+  text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:20px;
   box-shadow:var(--shadow);cursor:pointer;touch-action:manipulation;contain:layout style;
   transition:transform .1s cubic-bezier(.34,1.56,.64,1)}
-.place:active{transform:scale(.985)}
-.badge{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:var(--plus-bg)}
-.place-text{flex:1;min-width:0;display:flex;flex-direction:column}
-.place-name{font-weight:700;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.place-sub{font-size:12.5px;color:var(--muted);margin-top:1px}
-.place-amt{font-weight:800;font-size:17px;flex-shrink:0}
-.chev{color:var(--muted);font-size:22px;line-height:1;flex-shrink:0}
-.add-tile{appearance:none;-webkit-appearance:none;width:100%;margin:2px 0 10px;padding:13px;display:flex;align-items:center;
-  justify-content:center;gap:8px;font:inherit;font-weight:700;font-size:14.5px;color:var(--plus-ink);background:transparent;
-  border:1.5px dashed var(--line);border-radius:18px;cursor:pointer;touch-action:manipulation;
-  transition:border-color .15s,background .15s,transform .1s cubic-bezier(.34,1.56,.64,1)}
-.add-tile:active{transform:scale(.985);background:var(--plus-bg)}
+.tile:active{transform:scale(.96)}
+.tile .badge{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;background:var(--plus-bg);margin-bottom:4px}
+.tile-name{font-weight:700;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile-amt{font-weight:800;font-size:18px}
+.tile-sub{font-size:11.5px;color:var(--muted)}
+.tile-add{align-items:center;justify-content:center;color:var(--plus-ink);border:1.5px dashed var(--line);background:transparent;
+  box-shadow:none;font-size:24px;font-weight:700;gap:2px;min-height:96px}
+.tile-add .tile-name{font-size:12.5px;font-weight:700;color:var(--plus-ink)}
 
-/* ---------- Sheets ---------- */
 .overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,16,13,.55);
-  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-  opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
 .overlay.open{opacity:1;visibility:visible}
 .overlay.center{align-items:center;padding:24px}
 .sheet{width:100%;max-width:440px;max-height:92%;display:flex;flex-direction:column;background:var(--surface);
-  border-radius:26px 26px 0 0;transform:translateY(32px);will-change:transform;
-  transition:transform .32s cubic-bezier(.16,1,.3,1)}
+  border-radius:26px 26px 0 0;transform:translateY(32px);will-change:transform;transition:transform .32s cubic-bezier(.16,1,.3,1)}
 .overlay.open .sheet{transform:none}
-.overlay.center .sheet{border-radius:22px;max-height:none;padding:20px}
+.overlay.center .sheet{border-radius:22px;max-height:none;padding:20px;transform:scale(.92);transition:transform .22s cubic-bezier(.16,1,.3,1)}
+.overlay.center.open .sheet{transform:scale(1)}
 .grab{width:38px;height:4px;border-radius:4px;background:var(--line);margin:9px auto 0;flex-shrink:0}
 .sheet-head{flex-shrink:0;padding:8px 16px 12px}
 .head-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.head-actions{display:flex;gap:6px;flex-shrink:0}
 .sheet h2{margin:0;font-size:19px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sheet-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 14px}
 .sheet-foot{flex-shrink:0;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
@@ -129,26 +116,26 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
 .strip-lbl{display:block;font-weight:700}
 .strip-sub{font-size:12px;color:var(--muted)}
 .strip strong{font-size:23px;color:var(--plus-ink);font-weight:800}
+.progress{height:6px;border-radius:999px;background:var(--line);margin-top:8px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--plus-ink);border-radius:999px;transition:width .25s cubic-bezier(.16,1,.3,1)}
 
-/* ---------- Denomination cards ---------- */
 .denom{padding:12px;margin-bottom:10px;border-radius:16px;background:var(--bg);border:1px solid var(--line);contain:layout style}
 .denom-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.note{min-width:62px;padding:7px 0;text-align:center;border-radius:10px;font-weight:800;font-size:16px;color:var(--accent-ink);background:var(--accent)}
+.note{min-width:58px;padding:7px 0;text-align:center;border-radius:999px;font-weight:800;font-size:15px;color:var(--accent-ink);background:var(--accent)}
 .x{color:var(--muted);font-weight:700}
-.qty{appearance:none;-moz-appearance:textfield;width:84px;min-height:42px;padding:0 8px;text-align:center;font:inherit;font-size:18px;font-weight:700;
+.qty{appearance:none;-moz-appearance:textfield;width:80px;min-height:42px;padding:0 8px;text-align:center;font:inherit;font-size:18px;font-weight:700;
   color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:11px}
 .qty::-webkit-outer-spin-button,.qty::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .qty:focus{border-color:var(--plus-ink);outline:none;box-shadow:0 0 0 3px var(--plus-bg)}
 .d-amt{margin-left:auto;font-weight:800;font-size:16px;color:var(--plus-ink)}
 .chips{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.chip{appearance:none;-webkit-appearance:none;border:0;min-height:42px;padding:0;border-radius:11px;font:inherit;font-size:13.5px;font-weight:800;
+.chip{appearance:none;-webkit-appearance:none;border:0;aspect-ratio:1;width:100%;padding:0;border-radius:50%;font:inherit;font-size:11.5px;font-weight:800;
   cursor:pointer;touch-action:manipulation;user-select:none;transition:transform .1s cubic-bezier(.34,1.56,.64,1),opacity .15s}
-.chip:active{transform:scale(.88)}
+.chip:active{transform:scale(.86)}
 .chip.minus{background:var(--danger-bg);color:var(--danger)}
 .chip.plus{background:var(--plus-bg);color:var(--plus-ink)}
 .chip:disabled{opacity:.35;pointer-events:none}
 
-/* ---------- Add source ---------- */
 .src-input{width:100%;min-height:48px;padding:0 14px;font:inherit;font-size:16px;border:1.5px solid var(--line);
   border-radius:12px;background:var(--surface);color:var(--ink);margin-top:4px}
 .src-input:focus{border-color:var(--plus-ink);outline:none;box-shadow:0 0 0 3px var(--plus-bg)}
@@ -159,7 +146,6 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
 .icon-opt:active{transform:scale(.9)}
 .icon-opt.sel{border-color:var(--plus-ink);background:var(--plus-bg)}
 
-/* ---------- Summary ---------- */
 .summary-date{margin:0;font-size:13px;color:var(--muted)}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);gap:10px}
@@ -168,13 +154,18 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
 .grand{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 16px;padding:14px 0;border-top:2px solid var(--ink)}
 .grand span:first-child{font-weight:700}
 .grand span:last-child{font-size:28px;font-weight:800;color:var(--plus-ink)}
-.sub-h{margin:0 0 4px;font-size:12px;font-weight:700;color:var(--muted)}
+.sub-h{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--ink)}
 .breakdown li{font-size:14.5px;color:var(--muted)}
 .confirm p{margin:6px 0 18px;color:var(--muted)}
 .confirm .row{display:flex;gap:10px}
 .confirm .btn{flex:1}
+.hist-row{appearance:none;-webkit-appearance:none;width:100%;display:flex;justify-content:space-between;align-items:center;
+  padding:13px 2px;border:0;border-bottom:1px solid var(--line);background:transparent;font:inherit;font-size:14.5px;
+  color:var(--ink);cursor:pointer;text-align:left;touch-action:manipulation;transition:background .15s}
+.hist-row:active{background:var(--bg)}
+.hist-row:last-child{border-bottom:0}
+.hist-empty{padding:34px 4px;text-align:center;color:var(--muted);font-size:14px}
 
-/* ---------- Toast ---------- */
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:60;max-width:calc(100% - 32px);
   display:flex;align-items:center;gap:14px;padding:11px 16px;border-radius:14px;font-weight:600;font-size:14px;
   color:#fff;background:#132B26;box-shadow:0 10px 30px rgba(0,0,0,.3);
@@ -187,20 +178,27 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
 <div class="app">
   <header class="top">
     <div class="top-row">
-      <div><p class="eyebrow">DAILY COLLECTION</p><h1>Cash Deposit</h1></div>
-      <button id="reset-btn" class="btn btn-ghost" type="button">↺ Clear all</button>
+      <h1>Cash Deposit</h1>
+      <div class="head-actions">
+        <button id="history-btn" class="icon-btn ghost" type="button" aria-label="History">🕓</button>
+        <button id="reset-btn" class="icon-btn ghost" type="button" aria-label="Clear this day">↺</button>
+      </div>
     </div>
-    <div class="total-card">
-      <div><span class="lbl">Total collected</span><span id="hero-total" class="num">₹0</span></div>
-      <span id="hero-meta">0 notes</span>
-    </div>
+    <span id="hero-total" class="num hero-total">₹0</span>
+    <span id="hero-meta" class="hero-meta">0 notes</span>
     <p class="hero-top" id="hero-top"></p>
-    <div class="date-row"><label for="date-input">Deposit date</label><input type="date" id="date-input"></div>
+    <div class="stats-row">
+      <div class="stat-chip"><span class="lbl" id="chip1-lbl">Today</span><span class="val num" id="chip1-val">₹0</span></div>
+      <div class="stat-chip"><span class="lbl">Last 7 days</span><span class="val num" id="chip2-val">₹0</span></div>
+      <div class="stat-chip"><span class="lbl">Last 30 days</span><span class="val num" id="chip3-val">₹0</span></div>
+    </div>
+    <div class="date-row"><label for="date-input">Editing date</label><input type="date" id="date-input"></div>
+    <div class="day-banner" id="day-banner"><span id="day-banner-text"></span><button id="day-today-btn" class="btn btn-ghost" type="button">Today</button></div>
   </header>
 
   <main>
     <p class="section-label">Collection points</p>
-    <div id="place-list"></div>
+    <div class="grid" id="place-grid"></div>
   </main>
 
   <div class="cta">
@@ -208,7 +206,6 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
   </div>
 </div>
 
-<!-- Entry sheet -->
 <div class="overlay" id="entry-overlay">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="entry-title">
     <div class="grab"></div>
@@ -221,6 +218,7 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
         </div>
       </div>
       <div class="strip"><div><span class="strip-lbl">Subtotal</span><span class="strip-sub" id="entry-count"></span></div><strong class="num" id="entry-subtotal">₹0</strong></div>
+      <div class="progress"><span id="entry-progress" style="width:0%"></span></div>
     </div>
     <div class="sheet-body" id="entry-body"></div>
     <div class="sheet-foot">
@@ -230,13 +228,10 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
   </div>
 </div>
 
-<!-- Add source sheet -->
 <div class="overlay" id="add-overlay">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="add-title">
     <div class="grab"></div>
-    <div class="sheet-head">
-      <div class="head-row"><h2 id="add-title">Add a source</h2><button class="icon-btn" type="button" data-close="add-overlay" aria-label="Close">&times;</button></div>
-    </div>
+    <div class="sheet-head"><div class="head-row"><h2 id="add-title">Add a source</h2><button class="icon-btn" type="button" data-close="add-overlay" aria-label="Close">&times;</button></div></div>
     <div class="sheet-body">
       <label class="field-label" for="src-name">Name</label>
       <input class="src-input" id="src-name" type="text" maxlength="24" placeholder="e.g. Pump 2, Shop, Delivery" autocomplete="off">
@@ -250,7 +245,6 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
   </div>
 </div>
 
-<!-- Summary sheet -->
 <div class="overlay" id="summary-overlay">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="summary-title">
     <div class="grab"></div>
@@ -271,14 +265,21 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
   </div>
 </div>
 
-<!-- Confirm (reused for clear-all and remove-source) -->
+<div class="overlay" id="history-overlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="history-title">
+    <div class="grab"></div>
+    <div class="sheet-head"><div class="head-row"><h2 id="history-title">History</h2><button class="icon-btn" type="button" data-close="history-overlay" aria-label="Close">&times;</button></div></div>
+    <div class="sheet-body" id="history-list"></div>
+  </div>
+</div>
+
 <div class="overlay center" id="confirm-overlay">
   <div class="sheet confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
-    <h2 id="confirm-title">Clear all entries?</h2>
-    <p id="confirm-body">Every place will be reset to zero. You can undo right after.</p>
+    <h2 id="confirm-title">Clear entries?</h2>
+    <p id="confirm-body"></p>
     <div class="row">
       <button class="btn btn-soft" type="button" data-close="confirm-overlay">Cancel</button>
-      <button class="btn btn-danger" id="confirm-ok" type="button">Clear all</button>
+      <button class="btn btn-danger" id="confirm-ok" type="button">Clear</button>
     </div>
   </div>
 </div>
@@ -289,7 +290,6 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
 (() => {
 'use strict';
 
-/* ---------- Config ---------- */
 const DENOMS = [500, 200, 100, 50, 20, 10];
 const CHIPS  = [-100, -10, -1, 1, 10, 100];
 const SRC_ICONS = ['💵','🏪','🚚','🧾','🏭','✨'];
@@ -299,41 +299,48 @@ const DEFAULT_PLACES = [
   { id: 'morning', label: 'Morning Shift', icon: '🌅' },
   { id: 'evening', label: 'Evening Shift', icon: '🌇' }
 ];
-const CFG = { phone: '919088086294', key: 'cashCalc:v5', max: 99999 };
+const CFG = { phone: '919088086294', key: 'cashCalc:v6', max: 99999 };
 
-/* ---------- Helpers ---------- */
 const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const fmt = n => '₹' + n.toLocaleString('en-IN');
 const readable = s => new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+const shortDate = s => new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
 const plural = n => `${n} ${n === 1 ? 'note' : 'notes'}`;
 const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} };
 const emptyQtyFor = arr => Object.fromEntries(arr.map(p => [p.id, Object.fromEntries(DENOMS.map(d => [d, 0]))]));
 
-/* ---------- State (local date, so IST mornings never show yesterday) ---------- */
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(CFG.key) || 'null');
-    if (s && s.qty && s.places && s.places.length && s.savedOn === today()) return s;
+    if (s && s.places && s.places.length && s.days) return s;
   } catch (e) {}
-  return { date: today(), savedOn: today(), places: DEFAULT_PLACES.map(p => ({ ...p })), qty: emptyQtyFor(DEFAULT_PLACES) };
+  return { places: DEFAULT_PLACES.map(p => ({ ...p })), days: {} };
 }
 let state = load();
-const save = () => { state.savedOn = today(); try { localStorage.setItem(CFG.key, JSON.stringify(state)); } catch (e) {} };
-
+let currentDate = today();
+const save = () => { try { localStorage.setItem(CFG.key, JSON.stringify(state)); } catch (e) {} };
 const placeById = id => state.places.find(p => p.id === id);
-const qtyOf = (id, d) => (state.qty[id] && state.qty[id][d]) || 0;
-const subtotal = id => DENOMS.reduce((s, d) => s + qtyOf(id, d) * d, 0);
-const noteCount = id => DENOMS.reduce((s, d) => s + qtyOf(id, d), 0);
+function ensureDay(date) { if (!state.days[date]) state.days[date] = { qty: emptyQtyFor(state.places) }; return state.days[date]; }
+
+const qtyFor = (date, id, d) => { const day = state.days[date]; return (day && day.qty[id] && day.qty[id][d]) || 0; };
+const subtotalFor = (date, id) => DENOMS.reduce((s, d) => s + qtyFor(date, id, d) * d, 0);
+const noteCountFor = (date, id) => DENOMS.reduce((s, d) => s + qtyFor(date, id, d), 0);
+const dayTotal = date => state.places.reduce((s, p) => s + subtotalFor(date, p.id), 0);
+const dayNotes = date => state.places.reduce((s, p) => s + noteCountFor(date, p.id), 0);
+function rangeTotal(n) {
+  let sum = 0; const now = new Date();
+  for (let i = 0; i < n; i++) { const d = new Date(now); d.setDate(d.getDate() - i); sum += dayTotal(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`); }
+  return sum;
+}
+const qtyOf = (id, d) => qtyFor(currentDate, id, d);
+const subtotal = id => subtotalFor(currentDate, id);
+const noteCount = id => noteCountFor(currentDate, id);
 function totals() {
   const combined = {};
   DENOMS.forEach(d => combined[d] = state.places.reduce((s, p) => s + qtyOf(p.id, d), 0));
-  return {
-    combined,
-    grand: state.places.reduce((s, p) => s + subtotal(p.id), 0),
-    notes: DENOMS.reduce((s, d) => s + combined[d], 0)
-  };
+  return { combined, grand: dayTotal(currentDate), notes: dayNotes(currentDate) };
 }
 function topInsight(t) {
   if (!t.grand || state.places.length < 2) return '';
@@ -343,7 +350,6 @@ function topInsight(t) {
   return `${best.p.icon} ${best.p.label} leads with ${Math.round(best.s / t.grand * 100)}%`;
 }
 
-/* ---------- Toast with optional undo ---------- */
 let toastTimer;
 function hideToast() { $('#toast').classList.remove('show'); }
 function toast(msg, undo) {
@@ -360,46 +366,42 @@ function toast(msg, undo) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(hideToast, undo ? 7000 : 2200);
 }
-const snap = () => JSON.stringify({ places: state.places, qty: state.qty });
-function restore(s) {
-  const o = JSON.parse(s);
-  state.places = o.places; state.qty = o.qty; save(); renderHome();
-  if (current && $('#entry-overlay').classList.contains('open')) {
-    placeById(current) ? openEntry(current) : closeOverlay('entry-overlay');
-  }
-}
 
-/* ---------- Home ---------- */
 function renderHome() {
-  const t = totals();
-  $('#place-list').innerHTML = state.places.map(p => {
+  const t = totals(); const isToday = currentDate === today();
+  $('#place-grid').innerHTML = state.places.map(p => {
     const n = noteCount(p.id);
-    return `<button type="button" class="place" data-id="${p.id}">
-      <span class="badge">${p.icon}</span>
-      <span class="place-text"><span class="place-name">${p.label}</span><span class="place-sub">${n ? plural(n) : 'Tap to add notes'}</span></span>
-      <span class="place-amt num">${fmt(subtotal(p.id))}</span><span class="chev" aria-hidden="true">›</span>
+    return `<button type="button" class="tile" data-id="${p.id}">
+      <span class="badge">${p.icon}</span><span class="tile-name">${p.label}</span>
+      <span class="tile-amt num">${fmt(subtotal(p.id))}</span><span class="tile-sub">${n ? plural(n) : 'Add notes'}</span>
     </button>`;
-  }).join('') + `<button type="button" id="add-source-btn" class="add-tile">+ &nbsp;Add a source</button>`;
+  }).join('') + `<button type="button" id="add-source-btn" class="tile tile-add"><span>+</span><span class="tile-name">Add source</span></button>`;
   $('#hero-total').textContent = fmt(t.grand);
   $('#hero-meta').textContent = plural(t.notes);
   $('#hero-top').textContent = topInsight(t);
+  $('#chip1-lbl').textContent = isToday ? 'Today' : shortDate(currentDate);
+  $('#chip1-val').textContent = fmt(t.grand);
+  $('#chip2-val').textContent = fmt(rangeTotal(7));
+  $('#chip3-val').textContent = fmt(rangeTotal(30));
+  $('#day-banner').style.display = isToday ? 'none' : 'flex';
+  if (!isToday) $('#day-banner-text').textContent = `Viewing ${readable(currentDate)}`;
 }
 
-/* ---------- Entry sheet ---------- */
-let current = null;
+let openId = null;
+const qtyOpen = d => qtyFor(currentDate, openId, d);
+const subtotalOpen = () => subtotalFor(currentDate, openId);
+const noteCountOpen = () => noteCountFor(currentDate, openId);
 
 function openEntry(id) {
-  current = id;
-  const p = placeById(id);
-  if (!p) return;
+  openId = id; const p = placeById(id); if (!p) return;
   $('#entry-title').textContent = `${p.icon} ${p.label}`;
-  $('#entry-delete').style.display = state.places.length > 1 ? 'inline-flex' : 'none';
+  $('#entry-delete').style.display = p.custom ? 'inline-flex' : 'none';
   $('#entry-body').innerHTML = DENOMS.map(d => `
     <div class="denom" data-d="${d}">
       <div class="denom-top">
         <span class="note num">₹${d}</span><span class="x" aria-hidden="true">×</span>
         <input class="qty num" type="number" inputmode="numeric" min="0" max="${CFG.max}" placeholder="0"
-          aria-label="Number of ₹${d} notes" value="${qtyOf(id, d) || ''}">
+          aria-label="Number of ₹${d} notes" value="${qtyOpen(d) || ''}">
         <span class="d-amt num"></span>
       </div>
       <div class="chips">${CHIPS.map(s =>
@@ -410,31 +412,32 @@ function openEntry(id) {
   syncSubtotal();
   openOverlay('entry-overlay');
 }
-
 function syncRow(d, writeInput) {
-  const row = $(`#entry-body .denom[data-d="${d}"]`);
-  if (!row) return;
-  const q = qtyOf(current, d);
+  const row = $(`#entry-body .denom[data-d="${d}"]`); if (!row) return;
+  const q = qtyOpen(d);
   row.querySelector('.d-amt').textContent = fmt(q * d);
   row.querySelectorAll('.chip.minus').forEach(b => b.disabled = q === 0);
   if (writeInput) row.querySelector('.qty').value = q || '';
 }
 function syncSubtotal() {
-  $('#entry-subtotal').textContent = fmt(subtotal(current));
-  $('#entry-count').textContent = plural(noteCount(current));
+  $('#entry-subtotal').textContent = fmt(subtotalOpen());
+  $('#entry-count').textContent = plural(noteCountOpen());
+  const g = totals().grand;
+  $('#entry-progress').style.width = (g ? Math.round(subtotalOpen() / g * 100) : 0) + '%';
 }
 function setQty(d, v, writeInput) {
   v = Math.min(CFG.max, Math.max(0, Number.isFinite(v) ? v : 0));
-  state.qty[current][d] = v;
+  const day = ensureDay(currentDate);
+  if (!day.qty[openId]) day.qty[openId] = Object.fromEntries(DENOMS.map(dn => [dn, 0]));
+  day.qty[openId][d] = v;
   syncRow(d, writeInput); syncSubtotal(); save(); renderHome();
 }
 
 const body = $('#entry-body');
 body.addEventListener('click', e => {
-  const c = e.target.closest('.chip');
-  if (!c || c.disabled) return;
+  const c = e.target.closest('.chip'); if (!c || c.disabled) return;
   const d = +c.closest('.denom').dataset.d;
-  setQty(d, qtyOf(current, d) + (+c.dataset.s), true);
+  setQty(d, qtyOpen(d) + (+c.dataset.s), true);
   buzz();
 });
 body.addEventListener('input', e => {
@@ -446,19 +449,18 @@ body.addEventListener('input', e => {
 body.addEventListener('focusin', e => { if (e.target.matches('.qty')) e.target.select(); });
 
 $('#entry-reset').addEventListener('click', () => {
-  if (!noteCount(current)) { toast('Nothing to reset'); return; }
-  const s = snap();
-  DENOMS.forEach(d => state.qty[current][d] = 0);
-  save(); renderHome(); openEntry(current);
-  toast('Place reset', () => restore(s));
+  if (!noteCountOpen()) { toast('Nothing to reset'); return; }
+  const day = ensureDay(currentDate);
+  const prev = JSON.stringify(day.qty[openId] || {});
+  day.qty[openId] = Object.fromEntries(DENOMS.map(dn => [dn, 0]));
+  save(); renderHome(); openEntry(openId);
+  toast('Place reset', () => { day.qty[openId] = JSON.parse(prev); save(); renderHome(); if ($('#entry-overlay').classList.contains('open')) openEntry(openId); });
 });
 $('#entry-delete').addEventListener('click', () => {
-  if (state.places.length <= 1) { toast('Keep at least one source'); return; }
-  const p = placeById(current);
-  openConfirm(`Remove ${p.label}?`, 'This clears its saved amounts.', 'Remove', () => doRemovePlace(current));
+  const p = placeById(openId); if (!p || !p.custom) return;
+  openConfirm(`Remove ${p.label}?`, "It won't appear in new entries. Past numbers stay in your history.", 'Remove', () => doRemovePlace(openId));
 });
 
-/* ---------- Overlays ---------- */
 const openOverlay = id => $('#' + id).classList.add('open');
 const closeOverlay = id => $('#' + id).classList.remove('open');
 document.addEventListener('click', e => {
@@ -472,54 +474,35 @@ document.addEventListener('keydown', e => {
   if (o) closeOverlay(o.id);
 });
 
-/* ---------- Confirm (shared) ---------- */
 let confirmHandler = null;
 function openConfirm(title, text, okLabel, handler) {
-  $('#confirm-title').textContent = title;
-  $('#confirm-body').textContent = text;
-  $('#confirm-ok').textContent = okLabel;
-  confirmHandler = handler;
-  openOverlay('confirm-overlay');
+  $('#confirm-title').textContent = title; $('#confirm-body').textContent = text; $('#confirm-ok').textContent = okLabel;
+  confirmHandler = handler; openOverlay('confirm-overlay');
 }
-$('#confirm-ok').addEventListener('click', () => {
-  const h = confirmHandler; closeOverlay('confirm-overlay'); h && h();
-});
+$('#confirm-ok').addEventListener('click', () => { const h = confirmHandler; closeOverlay('confirm-overlay'); h && h(); });
 
-/* ---------- Add source ---------- */
 let selectedIcon = SRC_ICONS[0];
 function renderIconGrid() {
-  $('#icon-grid').innerHTML = SRC_ICONS.map(ic =>
-    `<button type="button" class="icon-opt ${ic === selectedIcon ? 'sel' : ''}" data-icon="${ic}">${ic}</button>`).join('');
+  $('#icon-grid').innerHTML = SRC_ICONS.map(ic => `<button type="button" class="icon-opt ${ic === selectedIcon ? 'sel' : ''}" data-icon="${ic}">${ic}</button>`).join('');
 }
-$('#icon-grid').addEventListener('click', e => {
-  const b = e.target.closest('.icon-opt'); if (!b) return;
-  selectedIcon = b.dataset.icon; renderIconGrid();
-});
+$('#icon-grid').addEventListener('click', e => { const b = e.target.closest('.icon-opt'); if (!b) return; selectedIcon = b.dataset.icon; renderIconGrid(); });
 function openAddSource() {
-  $('#src-name').value = '';
-  selectedIcon = SRC_ICONS[0];
-  renderIconGrid();
-  $('#add-confirm').disabled = true;
-  openOverlay('add-overlay');
-  setTimeout(() => $('#src-name').focus(), 260);
+  $('#src-name').value = ''; selectedIcon = SRC_ICONS[0]; renderIconGrid(); $('#add-confirm').disabled = true;
+  openOverlay('add-overlay'); setTimeout(() => $('#src-name').focus(), 260);
 }
 $('#src-name').addEventListener('input', e => { $('#add-confirm').disabled = !e.target.value.trim(); });
 $('#src-name').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('#add-confirm').disabled) $('#add-confirm').click(); });
 $('#add-confirm').addEventListener('click', () => {
-  const name = $('#src-name').value.trim();
-  if (!name) return;
+  const name = $('#src-name').value.trim(); if (!name) return;
   if (state.places.some(p => p.label.toLowerCase() === name.toLowerCase())) { toast('That source already exists'); return; }
-  const id = 'src_' + Date.now();
-  state.places.push({ id, label: name, icon: selectedIcon });
-  state.qty[id] = Object.fromEntries(DENOMS.map(d => [d, 0]));
+  state.places.push({ id: 'src_' + Date.now(), label: name, icon: selectedIcon, custom: true });
   save(); renderHome(); closeOverlay('add-overlay');
   toast(`${selectedIcon} ${name} added`);
 });
 
-/* ---------- Summary + sharing ---------- */
 function renderSummary() {
   const t = totals();
-  $('#summary-date').textContent = readable(state.date);
+  $('#summary-date').textContent = readable(currentDate);
   $('#place-sum').innerHTML = state.places.map(p =>
     `<li><span>${p.icon} ${p.label}</span><span class="num">${fmt(subtotal(p.id))}</span></li>`).join('');
   $('#grand-total').textContent = fmt(t.grand);
@@ -530,18 +513,23 @@ function renderSummary() {
 }
 function buildMessage() {
   const t = totals();
-  const L = [`*Cash Deposit – ${readable(state.date)}*`, ''];
+  const L = [`*Cash Deposit – ${readable(currentDate)}*`, ''];
   state.places.forEach(p => L.push(`${p.label}: ${fmt(subtotal(p.id))}`));
   L.push('', `*Total: ${fmt(t.grand)}*`);
   const rows = DENOMS.filter(d => t.combined[d]).map(d => `₹${d} × ${t.combined[d]} = ${fmt(d * t.combined[d])}`);
   if (rows.length) L.push('', '_Denomination breakdown:_', ...rows);
   return L.join('\n');
 }
+function renderHistory() {
+  const dates = Object.keys(state.days).filter(dt => dayTotal(dt) > 0).sort((a, b) => b.localeCompare(a));
+  $('#history-list').innerHTML = dates.length ? dates.map(dt =>
+    `<button type="button" class="hist-row" data-date="${dt}"><span>${readable(dt)}${dt === today() ? ' · Today' : ''}</span><span class="num">${fmt(dayTotal(dt))}</span></button>`
+  ).join('') : '<p class="hist-empty">No past deposits yet. Days you fill in will show up here.</p>';
+}
 
-$('#place-list').addEventListener('click', e => {
+$('#place-grid').addEventListener('click', e => {
   if (e.target.closest('#add-source-btn')) { openAddSource(); return; }
-  const b = e.target.closest('.place');
-  if (b) openEntry(b.dataset.id);
+  const b = e.target.closest('.tile[data-id]'); if (b) openEntry(b.dataset.id);
 });
 $('#review-btn').addEventListener('click', () => { renderSummary(); openOverlay('summary-overlay'); });
 $('#send-btn').addEventListener('click', () => {
@@ -551,40 +539,38 @@ $('#send-btn').addEventListener('click', () => {
 $('#copy-btn').addEventListener('click', async () => {
   const m = buildMessage();
   try { await navigator.clipboard.writeText(m); }
-  catch (e) {
-    const ta = document.createElement('textarea');
-    ta.value = m; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); } catch (_) {}
-    ta.remove();
-  }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = m; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} ta.remove(); }
   toast('Summary copied');
 });
+$('#history-btn').addEventListener('click', () => { renderHistory(); openOverlay('history-overlay'); });
+$('#history-list').addEventListener('click', e => {
+  const b = e.target.closest('.hist-row'); if (!b) return;
+  currentDate = b.dataset.date; $('#date-input').value = currentDate; renderHome(); closeOverlay('history-overlay');
+});
+$('#day-today-btn').addEventListener('click', () => { currentDate = today(); $('#date-input').value = currentDate; renderHome(); });
 
-/* ---------- Clear all / remove source (confirm + undo) ---------- */
 function doClearAll() {
-  const s = snap();
-  state.places.forEach(p => DENOMS.forEach(d => state.qty[p.id][d] = 0));
+  const prev = state.days[currentDate] ? JSON.stringify(state.days[currentDate]) : null;
+  state.days[currentDate] = { qty: emptyQtyFor(state.places) };
   save(); renderHome();
-  toast('All entries cleared', () => restore(s));
+  toast('Day cleared', () => { if (prev) state.days[currentDate] = JSON.parse(prev); else delete state.days[currentDate]; save(); renderHome(); });
 }
 function doRemovePlace(id) {
-  const s = snap();
-  const p = placeById(id);
-  state.places = state.places.filter(x => x.id !== id);
-  delete state.qty[id];
+  const label = placeById(id).label;
+  const prevPlaces = JSON.stringify(state.places);
+  state.places = state.places.filter(p => p.id !== id);
   save(); renderHome(); closeOverlay('entry-overlay');
-  toast(`${p.label} removed`, () => restore(s));
+  toast(`${label} removed`, () => { state.places = JSON.parse(prevPlaces); save(); renderHome(); });
 }
 $('#reset-btn').addEventListener('click', () => {
   if (!totals().notes) { toast('Nothing to clear'); return; }
-  openConfirm('Clear all entries?', 'Every place will be reset to zero. You can undo right after.', 'Clear all', doClearAll);
+  const whose = currentDate === today() ? "today's" : `${readable(currentDate)}'s`;
+  openConfirm(`Clear ${whose} entries?`, 'Every source for this day resets to zero. You can undo right after.', 'Clear day', doClearAll);
 });
 
-/* ---------- Date ---------- */
-$('#date-input').addEventListener('change', e => { state.date = e.target.value || today(); e.target.value = state.date; save(); });
+$('#date-input').addEventListener('change', e => { currentDate = e.target.value || today(); e.target.value = currentDate; renderHome(); });
 
-/* ---------- Init ---------- */
-$('#date-input').value = state.date;
+$('#date-input').value = currentDate;
 renderHome();
 })();
 </script>
