@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#11998E">
 <title>Cash Deposit</title>
-<meta name="claude:search" content="A cash-deposit tracker for daily collections from four fixed sources (Home, Office, Morning Shift, Evening Shift) plus any custom source the person names and picks an icon for. Entries are by currency-note denomination with a circular stepper, and the dashboard shows today's total, rolling 7- and 30-day totals, a top-contributor insight, a date picker to revisit or edit past days, a history list of prior deposits, and a WhatsApp share plus copy summary. Teal-and-coral tile-grid app. Also called a cash collection log or deposit calculator.">
+<meta name="claude:search" content="A daily cash-deposit tracker with four fixed sources (Home, Office, Morning Shift, Evening Shift) plus any one-off 'other' source the person names and picks an icon for, which disappears again at the next day's reset (recently used names stay one tap away to re-add). Entries are by currency-note denomination with a circular stepper, each source can carry a short note like who collected it, and an expected-amount field shows a live surplus or shortfall. There's a top-contributor insight, a WhatsApp send and general share, and copy-to-clipboard. Teal-and-coral tile-grid app. Also called a cash collection log, deposit calculator or shift reconciliation tool.">
 <style>
 :root{
   --page:#E8F3EF; --bg:#F4F9F7; --surface:#FFFFFF; --ink:#0F2420; --muted:#5B7A72; --line:#DEEAE6;
@@ -52,19 +52,17 @@ h1{margin:0;font-size:21px;font-weight:800;letter-spacing:-.01em}
 .hero-total{display:block;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-top:10px}
 .hero-meta{font-size:12.5px;font-weight:600;opacity:.85}
 .hero-top{margin:6px 2px 0;font-size:12.5px;font-weight:600;opacity:.9;min-height:16px}
-.stats-row{display:flex;gap:8px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
-.stats-row::-webkit-scrollbar{display:none}
-.stat-chip{flex:1 0 30%;min-width:92px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2)}
+.stats-row{display:flex;gap:8px;margin-top:12px}
+.stat-chip{flex:1;min-width:0;padding:9px 11px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2)}
 .stat-chip .lbl{display:block;font-size:10.5px;font-weight:600;opacity:.8}
 .stat-chip .val{display:block;font-size:15px;font-weight:800;margin-top:2px}
+.chip-input{all:unset;display:block;box-sizing:border-box;width:100%;font:inherit;font-size:15px;font-weight:800;color:#fff;margin-top:2px}
+.chip-input::placeholder{color:rgba(255,255,255,.65);font-weight:700}
 .date-row{margin-top:12px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600}
 .date-row label{opacity:.85}
 input[type=date]{appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.22);border-radius:999px;
   padding:7px 14px;font:inherit;font-weight:700;color:#fff;background:rgba(255,255,255,.16);color-scheme:dark;min-height:36px}
 input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);cursor:pointer}
-.day-banner{display:none;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:8px 12px;
-  border-radius:12px;background:rgba(255,255,255,.14);font-size:12.5px;font-weight:600}
-.day-banner .btn{min-height:30px;padding:0 12px;font-size:12px}
 
 main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px 10px}
 .section-label{margin:0 4px 10px;font-size:13px;font-weight:700;color:var(--ink)}
@@ -80,7 +78,6 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
 .btn-wa{background:var(--wa);color:#fff;box-shadow:0 8px 18px rgba(37,211,102,.28)}
 .btn-soft{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .btn-danger{background:var(--danger);color:#fff}
-.btn-ghost{background:rgba(255,255,255,.18);color:#fff}
 
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .tile{appearance:none;-webkit-appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;
@@ -91,7 +88,7 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
 .tile .badge{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;background:var(--plus-bg);margin-bottom:4px}
 .tile-name{font-weight:700;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile-amt{font-weight:800;font-size:18px}
-.tile-sub{font-size:11.5px;color:var(--muted)}
+.tile-sub{font-size:11.5px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile-add{align-items:center;justify-content:center;color:var(--plus-ink);border:1.5px dashed var(--line);background:transparent;
   box-shadow:none;font-size:24px;font-weight:700;gap:2px;min-height:96px}
 .tile-add .tile-name{font-size:12.5px;font-weight:700;color:var(--plus-ink)}
@@ -118,6 +115,7 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
 .strip strong{font-size:23px;color:var(--plus-ink);font-weight:800}
 .progress{height:6px;border-radius:999px;background:var(--line);margin-top:8px;overflow:hidden}
 .progress span{display:block;height:100%;background:var(--plus-ink);border-radius:999px;transition:width .25s cubic-bezier(.16,1,.3,1)}
+.note-input{margin-top:10px}
 
 .denom{padding:12px;margin-bottom:10px;border-radius:16px;background:var(--bg);border:1px solid var(--line);contain:layout style}
 .denom-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
@@ -137,7 +135,7 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
 .chip:disabled{opacity:.35;pointer-events:none}
 
 .src-input{width:100%;min-height:48px;padding:0 14px;font:inherit;font-size:16px;border:1.5px solid var(--line);
-  border-radius:12px;background:var(--surface);color:var(--ink);margin-top:4px}
+  border-radius:12px;background:var(--surface);color:var(--ink)}
 .src-input:focus{border-color:var(--plus-ink);outline:none;box-shadow:0 0 0 3px var(--plus-bg)}
 .field-label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:14px 2px 0}
 .icon-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
@@ -145,6 +143,10 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
   min-height:46px;font-size:20px;cursor:pointer;touch-action:manipulation;transition:transform .1s,border-color .15s,background .15s}
 .icon-opt:active{transform:scale(.9)}
 .icon-opt.sel{border-color:var(--plus-ink);background:var(--plus-bg)}
+.recent-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.recent-chip{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:999px;padding:7px 13px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;touch-action:manipulation;transition:transform .1s}
+.recent-chip:active{transform:scale(.94)}
 
 .summary-date{margin:0;font-size:13px;color:var(--muted)}
 .list{list-style:none;margin:0;padding:0}
@@ -159,12 +161,6 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
 .confirm p{margin:6px 0 18px;color:var(--muted)}
 .confirm .row{display:flex;gap:10px}
 .confirm .btn{flex:1}
-.hist-row{appearance:none;-webkit-appearance:none;width:100%;display:flex;justify-content:space-between;align-items:center;
-  padding:13px 2px;border:0;border-bottom:1px solid var(--line);background:transparent;font:inherit;font-size:14.5px;
-  color:var(--ink);cursor:pointer;text-align:left;touch-action:manipulation;transition:background .15s}
-.hist-row:active{background:var(--bg)}
-.hist-row:last-child{border-bottom:0}
-.hist-empty{padding:34px 4px;text-align:center;color:var(--muted);font-size:14px}
 
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:60;max-width:calc(100% - 32px);
   display:flex;align-items:center;gap:14px;padding:11px 16px;border-radius:14px;font-weight:600;font-size:14px;
@@ -179,21 +175,17 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
   <header class="top">
     <div class="top-row">
       <h1>Cash Deposit</h1>
-      <div class="head-actions">
-        <button id="history-btn" class="icon-btn ghost" type="button" aria-label="History">🕓</button>
-        <button id="reset-btn" class="icon-btn ghost" type="button" aria-label="Clear this day">↺</button>
-      </div>
+      <div class="head-actions"><button id="reset-btn" class="icon-btn ghost" type="button" aria-label="Clear all">↺</button></div>
     </div>
     <span id="hero-total" class="num hero-total">₹0</span>
     <span id="hero-meta" class="hero-meta">0 notes</span>
     <p class="hero-top" id="hero-top"></p>
     <div class="stats-row">
-      <div class="stat-chip"><span class="lbl" id="chip1-lbl">Today</span><span class="val num" id="chip1-val">₹0</span></div>
-      <div class="stat-chip"><span class="lbl">Last 7 days</span><span class="val num" id="chip2-val">₹0</span></div>
-      <div class="stat-chip"><span class="lbl">Last 30 days</span><span class="val num" id="chip3-val">₹0</span></div>
+      <div class="stat-chip"><span class="lbl">Expected</span><input id="expected-input" class="chip-input num" type="number" inputmode="numeric" placeholder="Set target"></div>
+      <div class="stat-chip"><span class="lbl">Difference</span><span class="val num" id="diff-val">—</span></div>
+      <div class="stat-chip"><span class="lbl">Sources</span><span class="val num" id="sources-val">4</span></div>
     </div>
-    <div class="date-row"><label for="date-input">Editing date</label><input type="date" id="date-input"></div>
-    <div class="day-banner" id="day-banner"><span id="day-banner-text"></span><button id="day-today-btn" class="btn btn-ghost" type="button">Today</button></div>
+    <div class="date-row"><label for="date-input">Deposit date</label><input type="date" id="date-input"></div>
   </header>
 
   <main>
@@ -219,6 +211,7 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
       </div>
       <div class="strip"><div><span class="strip-lbl">Subtotal</span><span class="strip-sub" id="entry-count"></span></div><strong class="num" id="entry-subtotal">₹0</strong></div>
       <div class="progress"><span id="entry-progress" style="width:0%"></span></div>
+      <input class="src-input note-input" id="entry-note" type="text" maxlength="40" placeholder="Add a note (optional) — e.g. who collected">
     </div>
     <div class="sheet-body" id="entry-body"></div>
     <div class="sheet-foot">
@@ -233,6 +226,7 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
     <div class="grab"></div>
     <div class="sheet-head"><div class="head-row"><h2 id="add-title">Add a source</h2><button class="icon-btn" type="button" data-close="add-overlay" aria-label="Close">&times;</button></div></div>
     <div class="sheet-body">
+      <div class="recent-row" id="recent-row"></div>
       <label class="field-label" for="src-name">Name</label>
       <input class="src-input" id="src-name" type="text" maxlength="24" placeholder="e.g. Pump 2, Shop, Delivery" autocomplete="off">
       <label class="field-label">Icon</label>
@@ -249,7 +243,12 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="summary-title">
     <div class="grab"></div>
     <div class="sheet-head">
-      <div class="head-row"><h2 id="summary-title">Summary</h2><button class="icon-btn" type="button" data-close="summary-overlay" aria-label="Close">&times;</button></div>
+      <div class="head-row"><h2 id="summary-title">Summary</h2>
+        <div class="head-actions">
+          <button class="icon-btn" id="share-btn" type="button" aria-label="Share">📤</button>
+          <button class="icon-btn" type="button" data-close="summary-overlay" aria-label="Close">&times;</button>
+        </div>
+      </div>
       <p class="summary-date" id="summary-date"></p>
     </div>
     <div class="sheet-body">
@@ -265,17 +264,9 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18p
   </div>
 </div>
 
-<div class="overlay" id="history-overlay">
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="history-title">
-    <div class="grab"></div>
-    <div class="sheet-head"><div class="head-row"><h2 id="history-title">History</h2><button class="icon-btn" type="button" data-close="history-overlay" aria-label="Close">&times;</button></div></div>
-    <div class="sheet-body" id="history-list"></div>
-  </div>
-</div>
-
 <div class="overlay center" id="confirm-overlay">
   <div class="sheet confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
-    <h2 id="confirm-title">Clear entries?</h2>
+    <h2 id="confirm-title">Clear all entries?</h2>
     <p id="confirm-body"></p>
     <div class="row">
       <button class="btn btn-soft" type="button" data-close="confirm-overlay">Cancel</button>
@@ -299,48 +290,42 @@ const DEFAULT_PLACES = [
   { id: 'morning', label: 'Morning Shift', icon: '🌅' },
   { id: 'evening', label: 'Evening Shift', icon: '🌇' }
 ];
-const CFG = { phone: '919088086294', key: 'cashCalc:v6', max: 99999 };
+const CFG = { phone: '919088086294', key: 'cashCalc:v7', max: 99999 };
 
 const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const fmt = n => '₹' + n.toLocaleString('en-IN');
 const readable = s => new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-const shortDate = s => new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
 const plural = n => `${n} ${n === 1 ? 'note' : 'notes'}`;
 const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} };
 const emptyQtyFor = arr => Object.fromEntries(arr.map(p => [p.id, Object.fromEntries(DENOMS.map(d => [d, 0]))]));
 
+/* Custom ("other") sources are temporary: they live only for the current calendar day and
+   disappear on the next day's reset. Home / Office / Morning Shift / Evening Shift are permanent. */
 function load() {
+  let prevRecent = [];
   try {
     const s = JSON.parse(localStorage.getItem(CFG.key) || 'null');
-    if (s && s.places && s.places.length && s.days) return s;
+    if (s) {
+      prevRecent = s.recentSources || [];
+      if (s.qty && s.places && s.savedOn === today()) return s;
+    }
   } catch (e) {}
-  return { places: DEFAULT_PLACES.map(p => ({ ...p })), days: {} };
+  return { savedOn: today(), date: today(), places: DEFAULT_PLACES.map(p => ({ ...p })),
+    qty: emptyQtyFor(DEFAULT_PLACES), notes: {}, expected: null, recentSources: prevRecent };
 }
 let state = load();
-let currentDate = today();
-const save = () => { try { localStorage.setItem(CFG.key, JSON.stringify(state)); } catch (e) {} };
+const save = () => { state.savedOn = today(); try { localStorage.setItem(CFG.key, JSON.stringify(state)); } catch (e) {} };
 const placeById = id => state.places.find(p => p.id === id);
-function ensureDay(date) { if (!state.days[date]) state.days[date] = { qty: emptyQtyFor(state.places) }; return state.days[date]; }
 
-const qtyFor = (date, id, d) => { const day = state.days[date]; return (day && day.qty[id] && day.qty[id][d]) || 0; };
-const subtotalFor = (date, id) => DENOMS.reduce((s, d) => s + qtyFor(date, id, d) * d, 0);
-const noteCountFor = (date, id) => DENOMS.reduce((s, d) => s + qtyFor(date, id, d), 0);
-const dayTotal = date => state.places.reduce((s, p) => s + subtotalFor(date, p.id), 0);
-const dayNotes = date => state.places.reduce((s, p) => s + noteCountFor(date, p.id), 0);
-function rangeTotal(n) {
-  let sum = 0; const now = new Date();
-  for (let i = 0; i < n; i++) { const d = new Date(now); d.setDate(d.getDate() - i); sum += dayTotal(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`); }
-  return sum;
-}
-const qtyOf = (id, d) => qtyFor(currentDate, id, d);
-const subtotal = id => subtotalFor(currentDate, id);
-const noteCount = id => noteCountFor(currentDate, id);
+const qtyOf = (id, d) => (state.qty[id] && state.qty[id][d]) || 0;
+const subtotal = id => DENOMS.reduce((s, d) => s + qtyOf(id, d) * d, 0);
+const noteCount = id => DENOMS.reduce((s, d) => s + qtyOf(id, d), 0);
 function totals() {
   const combined = {};
   DENOMS.forEach(d => combined[d] = state.places.reduce((s, p) => s + qtyOf(p.id, d), 0));
-  return { combined, grand: dayTotal(currentDate), notes: dayNotes(currentDate) };
+  return { combined, grand: state.places.reduce((s, p) => s + subtotal(p.id), 0), notes: DENOMS.reduce((s, d) => s + combined[d], 0) };
 }
 function topInsight(t) {
   if (!t.grand || state.places.length < 2) return '';
@@ -368,40 +353,40 @@ function toast(msg, undo) {
 }
 
 function renderHome() {
-  const t = totals(); const isToday = currentDate === today();
+  const t = totals();
   $('#place-grid').innerHTML = state.places.map(p => {
-    const n = noteCount(p.id);
+    const n = noteCount(p.id), note = state.notes[p.id];
+    const sub = [n ? plural(n) : null, note || null].filter(Boolean).join(' · ') || 'Add notes';
     return `<button type="button" class="tile" data-id="${p.id}">
       <span class="badge">${p.icon}</span><span class="tile-name">${p.label}</span>
-      <span class="tile-amt num">${fmt(subtotal(p.id))}</span><span class="tile-sub">${n ? plural(n) : 'Add notes'}</span>
+      <span class="tile-amt num">${fmt(subtotal(p.id))}</span><span class="tile-sub">${sub}</span>
     </button>`;
   }).join('') + `<button type="button" id="add-source-btn" class="tile tile-add"><span>+</span><span class="tile-name">Add source</span></button>`;
   $('#hero-total').textContent = fmt(t.grand);
   $('#hero-meta').textContent = plural(t.notes);
   $('#hero-top').textContent = topInsight(t);
-  $('#chip1-lbl').textContent = isToday ? 'Today' : shortDate(currentDate);
-  $('#chip1-val').textContent = fmt(t.grand);
-  $('#chip2-val').textContent = fmt(rangeTotal(7));
-  $('#chip3-val').textContent = fmt(rangeTotal(30));
-  $('#day-banner').style.display = isToday ? 'none' : 'flex';
-  if (!isToday) $('#day-banner-text').textContent = `Viewing ${readable(currentDate)}`;
+  $('#sources-val').textContent = state.places.length;
+  const diffEl = $('#diff-val');
+  if (state.expected === null || state.expected === '' || Number.isNaN(state.expected)) { diffEl.textContent = '—'; diffEl.style.color = ''; }
+  else {
+    const diff = t.grand - Number(state.expected);
+    diffEl.textContent = (diff > 0 ? '+' : diff < 0 ? '−' : '') + fmt(Math.abs(diff));
+    diffEl.style.color = diff < 0 ? '#FFD3CF' : diff > 0 ? '#BFFCEA' : '';
+  }
 }
 
-let openId = null;
-const qtyOpen = d => qtyFor(currentDate, openId, d);
-const subtotalOpen = () => subtotalFor(currentDate, openId);
-const noteCountOpen = () => noteCountFor(currentDate, openId);
-
+let current = null;
 function openEntry(id) {
-  openId = id; const p = placeById(id); if (!p) return;
+  current = id; const p = placeById(id); if (!p) return;
   $('#entry-title').textContent = `${p.icon} ${p.label}`;
   $('#entry-delete').style.display = p.custom ? 'inline-flex' : 'none';
+  $('#entry-note').value = state.notes[id] || '';
   $('#entry-body').innerHTML = DENOMS.map(d => `
     <div class="denom" data-d="${d}">
       <div class="denom-top">
         <span class="note num">₹${d}</span><span class="x" aria-hidden="true">×</span>
         <input class="qty num" type="number" inputmode="numeric" min="0" max="${CFG.max}" placeholder="0"
-          aria-label="Number of ₹${d} notes" value="${qtyOpen(d) || ''}">
+          aria-label="Number of ₹${d} notes" value="${qtyOf(id, d) || ''}">
         <span class="d-amt num"></span>
       </div>
       <div class="chips">${CHIPS.map(s =>
@@ -414,22 +399,21 @@ function openEntry(id) {
 }
 function syncRow(d, writeInput) {
   const row = $(`#entry-body .denom[data-d="${d}"]`); if (!row) return;
-  const q = qtyOpen(d);
+  const q = qtyOf(current, d);
   row.querySelector('.d-amt').textContent = fmt(q * d);
   row.querySelectorAll('.chip.minus').forEach(b => b.disabled = q === 0);
   if (writeInput) row.querySelector('.qty').value = q || '';
 }
 function syncSubtotal() {
-  $('#entry-subtotal').textContent = fmt(subtotalOpen());
-  $('#entry-count').textContent = plural(noteCountOpen());
+  $('#entry-subtotal').textContent = fmt(subtotal(current));
+  $('#entry-count').textContent = plural(noteCount(current));
   const g = totals().grand;
-  $('#entry-progress').style.width = (g ? Math.round(subtotalOpen() / g * 100) : 0) + '%';
+  $('#entry-progress').style.width = (g ? Math.round(subtotal(current) / g * 100) : 0) + '%';
 }
 function setQty(d, v, writeInput) {
   v = Math.min(CFG.max, Math.max(0, Number.isFinite(v) ? v : 0));
-  const day = ensureDay(currentDate);
-  if (!day.qty[openId]) day.qty[openId] = Object.fromEntries(DENOMS.map(dn => [dn, 0]));
-  day.qty[openId][d] = v;
+  if (!state.qty[current]) state.qty[current] = Object.fromEntries(DENOMS.map(dn => [dn, 0]));
+  state.qty[current][d] = v;
   syncRow(d, writeInput); syncSubtotal(); save(); renderHome();
 }
 
@@ -437,7 +421,7 @@ const body = $('#entry-body');
 body.addEventListener('click', e => {
   const c = e.target.closest('.chip'); if (!c || c.disabled) return;
   const d = +c.closest('.denom').dataset.d;
-  setQty(d, qtyOpen(d) + (+c.dataset.s), true);
+  setQty(d, qtyOf(current, d) + (+c.dataset.s), true);
   buzz();
 });
 body.addEventListener('input', e => {
@@ -447,18 +431,23 @@ body.addEventListener('input', e => {
   setQty(d, v, v < 0 || v > CFG.max);
 });
 body.addEventListener('focusin', e => { if (e.target.matches('.qty')) e.target.select(); });
+$('#entry-note').addEventListener('input', e => {
+  if (!current) return;
+  if (e.target.value) state.notes[current] = e.target.value; else delete state.notes[current];
+  save(); renderHome();
+});
 
 $('#entry-reset').addEventListener('click', () => {
-  if (!noteCountOpen()) { toast('Nothing to reset'); return; }
-  const day = ensureDay(currentDate);
-  const prev = JSON.stringify(day.qty[openId] || {});
-  day.qty[openId] = Object.fromEntries(DENOMS.map(dn => [dn, 0]));
-  save(); renderHome(); openEntry(openId);
-  toast('Place reset', () => { day.qty[openId] = JSON.parse(prev); save(); renderHome(); if ($('#entry-overlay').classList.contains('open')) openEntry(openId); });
+  if (!noteCount(current) && !state.notes[current]) { toast('Nothing to reset'); return; }
+  const prevQty = JSON.stringify(state.qty[current] || {}), prevNote = state.notes[current] || '';
+  state.qty[current] = Object.fromEntries(DENOMS.map(dn => [dn, 0]));
+  delete state.notes[current];
+  save(); renderHome(); openEntry(current);
+  toast('Place reset', () => { state.qty[current] = JSON.parse(prevQty); if (prevNote) state.notes[current] = prevNote; save(); renderHome(); if ($('#entry-overlay').classList.contains('open')) openEntry(current); });
 });
 $('#entry-delete').addEventListener('click', () => {
-  const p = placeById(openId); if (!p || !p.custom) return;
-  openConfirm(`Remove ${p.label}?`, "It won't appear in new entries. Past numbers stay in your history.", 'Remove', () => doRemovePlace(openId));
+  const p = placeById(current); if (!p || !p.custom) return;
+  openConfirm(`Remove ${p.label}?`, "It won't appear again today, and your notes for it are cleared.", 'Remove', () => doRemovePlace(current));
 });
 
 const openOverlay = id => $('#' + id).classList.add('open');
@@ -485,26 +474,41 @@ let selectedIcon = SRC_ICONS[0];
 function renderIconGrid() {
   $('#icon-grid').innerHTML = SRC_ICONS.map(ic => `<button type="button" class="icon-opt ${ic === selectedIcon ? 'sel' : ''}" data-icon="${ic}">${ic}</button>`).join('');
 }
+function renderRecent() {
+  const avail = state.recentSources.filter(r => !state.places.some(p => p.label.toLowerCase() === r.label.toLowerCase()));
+  $('#recent-row').innerHTML = avail.map(r => `<button type="button" class="recent-chip" data-label="${r.label}" data-icon="${r.icon}">${r.icon} ${r.label}</button>`).join('');
+}
 $('#icon-grid').addEventListener('click', e => { const b = e.target.closest('.icon-opt'); if (!b) return; selectedIcon = b.dataset.icon; renderIconGrid(); });
+$('#recent-row').addEventListener('click', e => {
+  const b = e.target.closest('.recent-chip'); if (!b) return;
+  addSource(b.dataset.label, b.dataset.icon); closeOverlay('add-overlay');
+});
 function openAddSource() {
-  $('#src-name').value = ''; selectedIcon = SRC_ICONS[0]; renderIconGrid(); $('#add-confirm').disabled = true;
+  $('#src-name').value = ''; selectedIcon = SRC_ICONS[0]; renderIconGrid(); renderRecent(); $('#add-confirm').disabled = true;
   openOverlay('add-overlay'); setTimeout(() => $('#src-name').focus(), 260);
 }
 $('#src-name').addEventListener('input', e => { $('#add-confirm').disabled = !e.target.value.trim(); });
 $('#src-name').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('#add-confirm').disabled) $('#add-confirm').click(); });
-$('#add-confirm').addEventListener('click', () => {
-  const name = $('#src-name').value.trim(); if (!name) return;
+function pushRecent(label, icon) {
+  state.recentSources = state.recentSources.filter(r => r.label.toLowerCase() !== label.toLowerCase());
+  state.recentSources.unshift({ label, icon });
+  state.recentSources = state.recentSources.slice(0, 6);
+}
+function addSource(name, icon) {
+  if (!name) return;
   if (state.places.some(p => p.label.toLowerCase() === name.toLowerCase())) { toast('That source already exists'); return; }
-  state.places.push({ id: 'src_' + Date.now(), label: name, icon: selectedIcon, custom: true });
-  save(); renderHome(); closeOverlay('add-overlay');
-  toast(`${selectedIcon} ${name} added`);
-});
+  state.places.push({ id: 'src_' + Date.now(), label: name, icon, custom: true });
+  pushRecent(name, icon);
+  save(); renderHome();
+  toast(`${icon} ${name} added`);
+}
+$('#add-confirm').addEventListener('click', () => { const name = $('#src-name').value.trim(); if (!name) return; addSource(name, selectedIcon); closeOverlay('add-overlay'); });
 
 function renderSummary() {
   const t = totals();
-  $('#summary-date').textContent = readable(currentDate);
+  $('#summary-date').textContent = readable(state.date);
   $('#place-sum').innerHTML = state.places.map(p =>
-    `<li><span>${p.icon} ${p.label}</span><span class="num">${fmt(subtotal(p.id))}</span></li>`).join('');
+    `<li><span>${p.icon} ${p.label}${state.notes[p.id] ? ` · ${state.notes[p.id]}` : ''}</span><span class="num">${fmt(subtotal(p.id))}</span></li>`).join('');
   $('#grand-total').textContent = fmt(t.grand);
   $('#combined-list').innerHTML = DENOMS.filter(d => t.combined[d]).map(d =>
     `<li><span class="num">₹${d} × ${t.combined[d]}</span><span class="num">${fmt(d * t.combined[d])}</span></li>`).join('')
@@ -513,18 +517,16 @@ function renderSummary() {
 }
 function buildMessage() {
   const t = totals();
-  const L = [`*Cash Deposit – ${readable(currentDate)}*`, ''];
-  state.places.forEach(p => L.push(`${p.label}: ${fmt(subtotal(p.id))}`));
+  const L = [`*Cash Deposit – ${readable(state.date)}*`, ''];
+  state.places.forEach(p => { const note = state.notes[p.id]; L.push(`${p.label}: ${fmt(subtotal(p.id))}${note ? ` (${note})` : ''}`); });
   L.push('', `*Total: ${fmt(t.grand)}*`);
+  if (state.expected !== null && state.expected !== '') {
+    const diff = t.grand - Number(state.expected);
+    L.push(`Expected: ${fmt(Number(state.expected))} · ${diff === 0 ? 'Matched' : diff > 0 ? `Surplus ${fmt(diff)}` : `Shortfall ${fmt(Math.abs(diff))}`}`);
+  }
   const rows = DENOMS.filter(d => t.combined[d]).map(d => `₹${d} × ${t.combined[d]} = ${fmt(d * t.combined[d])}`);
   if (rows.length) L.push('', '_Denomination breakdown:_', ...rows);
   return L.join('\n');
-}
-function renderHistory() {
-  const dates = Object.keys(state.days).filter(dt => dayTotal(dt) > 0).sort((a, b) => b.localeCompare(a));
-  $('#history-list').innerHTML = dates.length ? dates.map(dt =>
-    `<button type="button" class="hist-row" data-date="${dt}"><span>${readable(dt)}${dt === today() ? ' · Today' : ''}</span><span class="num">${fmt(dayTotal(dt))}</span></button>`
-  ).join('') : '<p class="hist-empty">No past deposits yet. Days you fill in will show up here.</p>';
 }
 
 $('#place-grid').addEventListener('click', e => {
@@ -542,35 +544,33 @@ $('#copy-btn').addEventListener('click', async () => {
   catch (e) { const ta = document.createElement('textarea'); ta.value = m; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} ta.remove(); }
   toast('Summary copied');
 });
-$('#history-btn').addEventListener('click', () => { renderHistory(); openOverlay('history-overlay'); });
-$('#history-list').addEventListener('click', e => {
-  const b = e.target.closest('.hist-row'); if (!b) return;
-  currentDate = b.dataset.date; $('#date-input').value = currentDate; renderHome(); closeOverlay('history-overlay');
-});
-$('#day-today-btn').addEventListener('click', () => { currentDate = today(); $('#date-input').value = currentDate; renderHome(); });
+if (navigator.share) { $('#share-btn').addEventListener('click', () => { navigator.share({ title: 'Cash Deposit', text: buildMessage() }).catch(() => {}); }); }
+else { $('#share-btn').style.display = 'none'; }
 
 function doClearAll() {
-  const prev = state.days[currentDate] ? JSON.stringify(state.days[currentDate]) : null;
-  state.days[currentDate] = { qty: emptyQtyFor(state.places) };
+  const prev = { qty: JSON.parse(JSON.stringify(state.qty)), notes: { ...state.notes }, expected: state.expected };
+  state.qty = emptyQtyFor(state.places); state.notes = {}; state.expected = null;
+  $('#expected-input').value = '';
   save(); renderHome();
-  toast('Day cleared', () => { if (prev) state.days[currentDate] = JSON.parse(prev); else delete state.days[currentDate]; save(); renderHome(); });
+  toast('All entries cleared', () => { state.qty = prev.qty; state.notes = prev.notes; state.expected = prev.expected; $('#expected-input').value = state.expected ?? ''; save(); renderHome(); });
 }
 function doRemovePlace(id) {
   const label = placeById(id).label;
-  const prevPlaces = JSON.stringify(state.places);
-  state.places = state.places.filter(p => p.id !== id);
+  const prevPlaces = JSON.stringify(state.places), prevQty = JSON.stringify(state.qty[id] || null), prevNote = state.notes[id];
+  state.places = state.places.filter(p => p.id !== id); delete state.qty[id]; delete state.notes[id];
   save(); renderHome(); closeOverlay('entry-overlay');
-  toast(`${label} removed`, () => { state.places = JSON.parse(prevPlaces); save(); renderHome(); });
+  toast(`${label} removed`, () => { state.places = JSON.parse(prevPlaces); if (prevQty) state.qty[id] = JSON.parse(prevQty); if (prevNote) state.notes[id] = prevNote; save(); renderHome(); });
 }
 $('#reset-btn').addEventListener('click', () => {
   if (!totals().notes) { toast('Nothing to clear'); return; }
-  const whose = currentDate === today() ? "today's" : `${readable(currentDate)}'s`;
-  openConfirm(`Clear ${whose} entries?`, 'Every source for this day resets to zero. You can undo right after.', 'Clear day', doClearAll);
+  openConfirm('Clear all entries?', "Every place resets to zero and today's notes and target clear too. You can undo right after.", 'Clear all', doClearAll);
 });
+$('#expected-input').addEventListener('input', e => { state.expected = e.target.value === '' ? null : Number(e.target.value); save(); renderHome(); });
 
-$('#date-input').addEventListener('change', e => { currentDate = e.target.value || today(); e.target.value = currentDate; renderHome(); });
+$('#date-input').addEventListener('change', e => { state.date = e.target.value || today(); e.target.value = state.date; save(); });
 
-$('#date-input').value = currentDate;
+$('#date-input').value = state.date;
+$('#expected-input').value = state.expected ?? '';
 renderHome();
 })();
 </script>
